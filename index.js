@@ -169,7 +169,10 @@
     }
 
     function scanInline(root = document) {
-        root.querySelectorAll?.('st-pocket').forEach(marker => {
+        const markers = [];
+        if (root.matches?.('st-pocket')) markers.push(root);
+        root.querySelectorAll?.('st-pocket').forEach(marker => markers.push(marker));
+        markers.forEach(marker => {
             if (marker.dataset.stpMounted) return;
             marker.dataset.stpMounted = 'true';
             const host = document.createElement('div');
