@@ -63,6 +63,23 @@ function openApp(root,id){
 function home(root){const d=root.querySelector('[data-stp-desktop]'),v=root.querySelector('[data-stp-view]');if(!d||!v)return;v.hidden=true;v.innerHTML='';d.hidden=false;bus.emit('app:close',{root});}
 function mount(target,compact=false){
  if(!target||state.roots.has(target))return;state.roots.add(target);target.innerHTML=markup(compact);target.classList.add('stp-mount');renderDesktop(target);date(target);theme(target,storage.get('theme','paper'));
+ let swipeStart=null;
+ target.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'||e.target.closest('button,[data-stp-view]:not([hidden])'))return;
+  swipeStart={x:e.clientX,y:e.clientY};
+ },{passive:true});
+ target.addEventListener('pointerup',e=>{
+  if(!swipeStart)return;
+  const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;
+  if(Math.abs(dx)<42||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  const desktop=target.querySelector('[data-stp-desktop]');
+  if(!desktop||desktop.hidden)return;
+  const count=Math.max(1,Math.ceil(apps.size/pageSize));
+  const current=Number(target.dataset.stpPage)||0;
+  const next=Math.max(0,Math.min(count-1,current+(dx<0?1:-1)));
+  if(next!==current){target.dataset.stpPage=String(next);renderDesktop(target);}
+ },{passive:true});
+ target.addEventListener('pointercancel',()=>{swipeStart=null;},{passive:true});
  target.addEventListener('click',e=>{
   const app=e.target.closest('[data-stp-app]');if(app)return openApp(target,app.dataset.stpApp);
   const page=e.target.closest('[data-stp-page]');if(page){target.dataset.stpPage=page.dataset.stpPage;renderDesktop(target);return;}
