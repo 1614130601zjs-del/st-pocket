@@ -138,6 +138,11 @@
         document.body.appendChild(dialog);
         state.overlay = dialog;
         mount(dialog.querySelector('.stp-overlay-content'));
+        dialog.addEventListener('stp:close', closeStandalone);
+        dialog.addEventListener('cancel', event => {
+            event.preventDefault();
+            closeStandalone();
+        });
         dialog.addEventListener('click', event => {
             if (event.target.matches('[data-stp-dismiss]')) {
                 if (Date.now() - (dialog._stpOpenedAt || 0) < 600) return;
@@ -246,7 +251,7 @@
             close: closeStandalone,
             events: bus,
             storage,
-            version: '0.1.2',
+            version: '0.1.3',
         };
         watchMagicMenu();
         console.info('[ST Pocket] Base scaffold loaded');
