@@ -12,10 +12,20 @@
     background: #343a35; color: #fff; font-size: 23px; cursor: pointer;
     box-shadow: 0 8px 28px #0003;
 }
-.stp-overlay { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px; }
-.stp-overlay--open { display: flex; }
-.stp-overlay-backdrop { position: absolute; inset: 0; background: #1119; backdrop-filter: blur(5px); }
-.stp-overlay-content { position: relative; z-index: 1; max-height: 94vh; }
+.stp-overlay {
+    position: fixed; inset: 0; z-index: 10000; box-sizing: border-box;
+    width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: auto; padding: 20px; border: 0; overflow: visible;
+    background: transparent; color: inherit;
+}
+.stp-overlay::backdrop { background: #1119; backdrop-filter: blur(5px); }
+.stp-overlay-backdrop { position: absolute; inset: 0; }
+.stp-overlay-content {
+    position: relative; z-index: 1; display: grid; place-items: center;
+    width: 100%; height: 100%; pointer-events: none;
+}
+.stp-overlay-content > * { pointer-events: auto; }
+.stp-wand-button { width: 100%; text-align: left; }
 .stp-phone {
     position: relative; box-sizing: border-box; width: min(360px, 88vw); height: min(720px, 88vh);
     padding: 12px; overflow: hidden; border: 1px solid #ffffffaa; border-radius: 42px;
