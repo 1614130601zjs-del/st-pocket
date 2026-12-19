@@ -24,7 +24,7 @@ function placeholder(name,icon){
 function settingsPage(){
  return '<div class="stp-settings"><h3>桌面外观</h3><p>选择手机的基础主题。后续可接入完整皮肤编辑器。</p><div class="stp-theme-options">'+
  '<button data-stp-theme="paper"><i class="stp-theme-dot paper"></i>纸感</button><button data-stp-theme="night"><i class="stp-theme-dot night"></i>夜色</button><button data-stp-theme="mint"><i class="stp-theme-dot mint"></i>薄荷</button></div>'+
- '<div class="stp-setting-row">应用注册 <small>'+apps.size+' 个应用</small></div><div class="stp-setting-row">系统版本 <small>0.3.0</small></div></div>';
+ '<div class="stp-setting-row">应用注册 <small>'+apps.size+' 个应用</small></div><div class="stp-setting-row">系统版本 <small>0.3.2</small></div></div>';
 }
 [
  {id:'messages',name:'消息',icon:'✉',color:'green',description:'聊天与消息',render:placeholder('消息','✉')},
@@ -42,7 +42,7 @@ function settingsPage(){
  {id:'theme-shop',name:'主题商店',icon:'✿',color:'pink',description:'主题与外观',render:placeholder('主题商店','✿')}
 ].forEach(registerApp);
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const pageSize=4;
+const pageSize=12;
 function markup(compact){return '<section class="stp-phone '+(compact?'stp-phone--inline':'')+'" aria-label="小手机"><div class="stp-island"></div><header class="stp-status"><span data-stp-clock></span><span>▮ ▮ ▰</span></header><div class="stp-screen"><div class="stp-desktop" data-stp-desktop><header class="stp-home-header"><div><div class="stp-eyebrow">YOUR POCKET SPACE</div><h2>小手机</h2></div><button class="stp-icon-button" data-stp-action="close" aria-label="关闭">×</button></header><div class="stp-date" data-stp-date></div><section class="stp-widget"><span>POCKET NOTE</span><strong>把故事装进口袋。</strong><small>一个属于当前故事的自由空间</small></section><div class="stp-app-grid" data-stp-grid></div><nav class="stp-pages" data-stp-pages aria-label="桌面分页"></nav><footer class="stp-dock" data-stp-dock></footer></div><main class="stp-app-view" data-stp-view hidden></main></div><div class="stp-home-indicator" data-stp-action="home"></div></section>';}
 function appButton(app,dock){return '<button class="stp-app '+(dock?'stp-app--dock':'')+'" data-stp-app="'+esc(app.id)+'" title="'+esc(app.description||app.name)+'"><span class="stp-app-icon stp-app-icon--'+esc(app.color)+'">'+esc(app.icon)+'</span>'+(dock?'':'<span class="stp-app-name">'+esc(app.name)+'</span>')+'</button>';}
 function renderDesktop(root){
@@ -63,21 +63,21 @@ function openApp(root,id){
 function home(root){const d=root.querySelector('[data-stp-desktop]'),v=root.querySelector('[data-stp-view]');if(!d||!v)return;v.hidden=true;v.innerHTML='';d.hidden=false;bus.emit('app:close',{root});}
 function mount(target,compact=false){
  if(!target||state.roots.has(target))return;state.roots.add(target);target.innerHTML=markup(compact);target.classList.add('stp-mount');renderDesktop(target);date(target);theme(target,storage.get('theme','paper'));
- let swipeStart=null;
+ let swipeStart=null,suppressClick=false;
  target.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'||e.target.closest('button,[data-stp-view]:not([hidden])'))return;
+  if(e.pointerType==='mouse'||e.target.closest('[data-stp-view]:not([hidden])'))return;
   swipeStart={x:e.clientX,y:e.clientY};
  },{passive:true});
  target.addEventListener('pointerup',e=>{
   if(!swipeStart)return;
   const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;
-  if(Math.abs(dx)<42||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  if(Math.abs(dx)<26||Math.abs(dx)<Math.abs(dy)*1.1)return;
   const desktop=target.querySelector('[data-stp-desktop]');
   if(!desktop||desktop.hidden)return;
   const count=Math.max(1,Math.ceil(apps.size/pageSize));
   const current=Number(target.dataset.stpPage)||0;
   const next=Math.max(0,Math.min(count-1,current+(dx<0?1:-1)));
-  if(next!==current){target.dataset.stpPage=String(next);renderDesktop(target);}
+  if(next!==current){suppressClick=true;target.dataset.stpPage=String(next);renderDesktop(target);}
  },{passive:true});
  target.addEventListener('pointercancel',()=>{swipeStart=null;},{passive:true});
  target.addEventListener('click',e=>{
@@ -112,7 +112,7 @@ function scan(root=document){const nodes=[];if(root.matches?.('st-pocket'))nodes
 function start(){
  launcher();scan();const observer=new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n);})));observer.observe(document.body,{childList:true,subtree:true});
  if(!magic()){const mo=new MutationObserver(()=>{if(magic())mo.disconnect();});mo.observe(document.body,{childList:true,subtree:true});}
- window[APP]={initialized:true,open,close,registerApp,getApps:()=>Array.from(apps.values()).map(({render,...meta})=>meta),events:bus,storage,version:'0.3.0'};
+ window[APP]={initialized:true,open,close,registerApp,getApps:()=>Array.from(apps.values()).map(({render,...meta})=>meta),events:bus,storage,version:'0.3.2'};
  console.info('[ST Pocket] Desktop app placeholders loaded');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
