@@ -19,3 +19,106 @@
 @media(max-width:480px){.stp-launcher{right:12px;bottom:78px}.stp-phone{height:min(720px,88vh)}}
 
 .stp-phone--inline .stp-icon-button{display:none}
+
+
+/* 0.3.3 — muted frosted-glass visual language */
+.stp-phone{
+ --stp-glass:rgba(245,246,242,.48);
+ --stp-glass-strong:rgba(250,250,247,.66);
+ --stp-glass-line:rgba(255,255,255,.52);
+ background:rgba(43,49,47,.62);
+ border-color:rgba(255,255,255,.38);
+ box-shadow:0 24px 80px rgba(24,31,28,.22),inset 0 1px 0 rgba(255,255,255,.22);
+ backdrop-filter:blur(24px) saturate(115%);
+ -webkit-backdrop-filter:blur(24px) saturate(115%);
+}
+.stp-screen{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(210,220,211,.72),transparent 48%),
+  radial-gradient(ellipse at 92% 76%,rgba(211,216,220,.58),transparent 52%),
+  linear-gradient(145deg,rgba(239,240,234,.88),rgba(220,225,219,.82));
+}
+.stp-desktop,.stp-app-view{background:transparent}
+.stp-home-header h2{color:#39413c;letter-spacing:-.7px}
+.stp-eyebrow,.stp-date{color:#818a82}
+.stp-icon-button,.stp-appbar button{
+ border:1px solid rgba(255,255,255,.52);
+ background:rgba(255,255,255,.38);
+ color:#68716a;
+ box-shadow:0 3px 12px rgba(68,77,70,.06);
+ backdrop-filter:blur(16px);
+ -webkit-backdrop-filter:blur(16px);
+}
+.stp-widget{
+ border:1px solid rgba(255,255,255,.55);
+ background:rgba(246,248,243,.42);
+ color:#536157;
+ box-shadow:0 8px 24px rgba(69,82,71,.06),inset 0 1px rgba(255,255,255,.5);
+ backdrop-filter:blur(20px) saturate(110%);
+ -webkit-backdrop-filter:blur(20px) saturate(110%);
+}
+.stp-widget span,.stp-widget small{color:#879187}
+.stp-widget strong{font-weight:620;letter-spacing:.1px}
+.stp-app-icon{
+ border:1px solid rgba(255,255,255,.45);
+ border-radius:17px;
+ box-shadow:0 5px 14px rgba(65,73,67,.10),inset 0 1px 0 rgba(255,255,255,.48);
+ text-shadow:0 1px 2px rgba(55,65,57,.12);
+ backdrop-filter:blur(12px);
+ -webkit-backdrop-filter:blur(12px);
+}
+.stp-app-icon--green{background:linear-gradient(145deg,rgba(183,201,185,.92),rgba(139,165,145,.84))}
+.stp-app-icon--blue{background:linear-gradient(145deg,rgba(187,198,211,.94),rgba(145,164,184,.86))}
+.stp-app-icon--orange{background:linear-gradient(145deg,rgba(211,190,171,.94),rgba(183,157,137,.86))}
+.stp-app-icon--gray{background:linear-gradient(145deg,rgba(190,192,188,.94),rgba(151,156,151,.86))}
+.stp-app-icon--slate{background:linear-gradient(145deg,rgba(180,188,195,.94),rgba(139,151,161,.86))}
+.stp-app-name{color:#59635b;font-weight:520;text-shadow:0 1px 0 rgba(255,255,255,.48)}
+.stp-page-dot{background:rgba(117,128,119,.28)}
+.stp-page-dot.is-active{background:rgba(119,145,125,.82)}
+.stp-dock{
+ border:1px solid rgba(255,255,255,.62);
+ background:rgba(250,251,248,.38);
+ box-shadow:0 8px 26px rgba(66,76,68,.08),inset 0 1px 0 rgba(255,255,255,.55);
+ backdrop-filter:blur(24px) saturate(120%);
+ -webkit-backdrop-filter:blur(24px) saturate(120%);
+}
+.stp-appbar{border-bottom-color:rgba(255,255,255,.38)}
+.stp-appbar small{color:#8a938b}
+.stp-app-intro>span,.stp-theme-options button{
+ border:1px solid rgba(255,255,255,.58);
+ background:rgba(250,251,248,.42);
+ box-shadow:0 8px 22px rgba(70,80,72,.06),inset 0 1px rgba(255,255,255,.52);
+ backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px);
+}
+.stp-app-intro>span{color:#819487}
+.stp-app-intro h3,.stp-settings h3{color:#4b574e}
+.stp-app-intro p,.stp-settings>p{color:#879087}
+.stp-setting-row{border-bottom-color:rgba(255,255,255,.42);color:#626e64}
+.stp-setting-row small{color:#929b92}
+.stp-theme-dot.paper{background:linear-gradient(145deg,#e6e5dc,#cbd0c6)}
+.stp-theme-dot.night{background:linear-gradient(145deg,#68717a,#414a52)}
+.stp-theme-dot.mint{background:linear-gradient(145deg,#c7d9ce,#a8c0b2)}
+.stp-home-indicator{background:rgba(92,103,94,.48)}
+.stp-phone[data-stp-theme=night] .stp-screen{
+ background:radial-gradient(ellipse at 12% 8%,rgba(91,104,100,.5),transparent 50%),linear-gradient(145deg,rgba(47,55,57,.94),rgba(37,43,49,.94));
+}
+.stp-phone[data-stp-theme=night] .stp-widget,
+.stp-phone[data-stp-theme=night] .stp-dock,
+.stp-phone[data-stp-theme=night] .stp-theme-options button,
+.stp-phone[data-stp-theme=night] .stp-app-intro>span{
+ border-color:rgba(255,255,255,.12);
+ background:rgba(230,237,232,.09);
+}
+.stp-phone[data-stp-theme=night] .stp-home-header h2,
+.stp-phone[data-stp-theme=night] .stp-app-intro h3,
+.stp-phone[data-stp-theme=night] .stp-settings h3,
+.stp-phone[data-stp-theme=night] .stp-setting-row{color:#e1e7e1}
+.stp-phone[data-stp-theme=night] .stp-app-name{color:#d4ddd5;text-shadow:none}
+.stp-phone[data-stp-theme=mint] .stp-screen{
+ background:radial-gradient(ellipse at 10% 10%,rgba(205,225,213,.8),transparent 50%),linear-gradient(145deg,rgba(231,241,234,.9),rgba(209,225,215,.88));
+}
+.stp-phone[data-stp-theme=mint] .stp-widget{border-color:rgba(255,255,255,.58);background:rgba(246,251,247,.42)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .stp-phone,.stp-widget,.stp-dock,.stp-theme-options button,.stp-app-intro>span{background-color:rgba(235,239,233,.92)}
+}
