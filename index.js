@@ -128,28 +128,39 @@
 
     function openStandalone() {
         if (state.overlay?.isConnected) {
-            state.overlay.classList.add('stp-overlay--open');
+            if (!state.overlay.open) state.overlay.showModal();
             return;
         }
-        const overlay = document.createElement('div');
-        overlay.className = 'stp-overlay stp-overlay--open';
-        overlay.innerHTML = '<div class="stp-overlay-backdrop" data-stp-dismiss></div><div class="stp-overlay-content"></div>';
-        document.body.appendChild(overlay);
-        state.overlay = overlay;
-        mount(overlay.querySelector('.stp-overlay-content'));
-        overlay.addEventListener('click', event => {
-            if (event.target.matches('[data-stp-dismiss]')) closeStandalone();
+        const dialog = document.createElement('dialog');
+        dialog.className = 'stp-overlay';
+        dialog.setAttribute('aria-label', '小手机');
+        dialog.innerHTML = '<div class="stp-overlay-backdrop" data-stp-dismiss></div><div class="stp-overlay-content"></div>';
+        document.body.appendChild(dialog);
+        state.overlay = dialog;
+        mount(dialog.querySelector('.stp-overlay-content'));
+        dialog.addEventListener('click', event => {
+            if (event.target.matches('[data-stp-dismiss]')) {
+                if (Date.now() - (dialog._stpOpenedAt || 0) < 600) return;
+                closeStandalone();
+            }
         });
-        overlay.addEventListener('stp:close', closeStandalone);
-        document.addEventListener('keydown', onEscape);
+        dialog.addEventListener('close', () => {
+            dialog.remove();
+            if (state.overlay === dialog) state.overlay = null;
+            bus.emit('phone:close', { mode: 'standalone' });
+        }, { once: true });
+        dialog._stpOpenedAt = Date.now();
+        dialog.showModal();
         bus.emit('phone:open', { mode: 'standalone' });
     }
 
     function closeStandalone() {
-        state.overlay?.remove();
-        state.overlay = null;
+        if (state.overlay?.open) state.overlay.close();
+        else {
+            state.overlay?.remove();
+            state.overlay = null;
+        }
         document.removeEventListener('keydown', onEscape);
-        bus.emit('phone:close', { mode: 'standalone' });
     }
 
     function onEscape(event) {
@@ -168,38 +179,36 @@
         document.body.appendChild(button);
     }
 
-    function installQuickReplyShortcut() {
-        const api = window.quickReplyApi;
-        if (!api) return false;
+    function installMagicMenuButton() {
+        if (document.querySelector('#stp-magic-button')) return true;
+        const menu = document.querySelector('#extensionsMenu');
+        if (!menu) return false;
 
-        const setName = '小手机';
-        const label = '打开小手机';
-        let set = api.getSetByName(setName);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'stp-magic-button';
+        button.className = 'list-group-item flex-container flexGap5 stp-wand-button';
+        button.innerHTML = '<i class="fa-solid fa-mobile-screen-button"></i><span>小手机</span>';
+        button.addEventListener('click', event => {
+            event.preventDefault();
+            openStandalone();
+        });
 
-        const prepare = async () => {
-            if (!set) set = await api.createSet(setName);
-            let quickReply = api.getQrByLabel(setName, label);
-            if (!quickReply) {
-                quickReply = api.createQuickReply(setName, label, {
-                    icon: 'fa-solid fa-mobile-screen-button',
-                    showLabel: true,
-                    title: '打开独立小手机窗口',
-                    message: '',
-                });
-            }
-            quickReply.onExecute = openStandalone;
-            quickReply.onUpdate?.();
-            if (!api.listGlobalSets().includes(setName)) api.addGlobalSet(setName);
-            console.info('[ST Pocket] Quick Reply shortcut registered');
-        };
-
-        prepare().catch(error => console.warn('[ST Pocket] Quick Reply registration failed', error));
+        const container = document.createElement('div');
+        container.id = 'stp-wand-container';
+        container.className = 'extension_container';
+        container.append(button);
+        menu.append(container);
+        console.info('[ST Pocket] Magic wand entry registered');
         return true;
     }
 
-    function waitForQuickReply(attempt = 0) {
-        if (installQuickReplyShortcut()) return;
-        if (attempt < 30) setTimeout(() => waitForQuickReply(attempt + 1), 1000);
+    function watchMagicMenu() {
+        if (installMagicMenuButton()) return;
+        const observer = new MutationObserver(() => {
+            if (installMagicMenuButton()) observer.disconnect();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
     }
 
     function scanInline(root = document) {
@@ -237,9 +246,9 @@
             close: closeStandalone,
             events: bus,
             storage,
-            version: '0.1.1',
+            version: '0.1.2',
         };
-        waitForQuickReply();
+        watchMagicMenu();
         console.info('[ST Pocket] Base scaffold loaded');
     }
 
