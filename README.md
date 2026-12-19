@@ -4,10 +4,10 @@ A dual-entry smartphone interface extension for SillyTavern.
 
 > ST Pocket is a temporary project codename; the final product name will be chosen later.
 
-## Version 0.3.0
+## Version 0.3.1
 
 - Added 13 built-in app placeholders across four desktop pages.
-- Added desktop page indicators and page switching.
+- Added desktop page indicators, tap navigation, and horizontal swipe navigation.
 - Preserved the floating launcher, magic-wand entry, inline marker, app registration API, and starter themes.
 
 ## Extension API
