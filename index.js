@@ -168,6 +168,40 @@
         document.body.appendChild(button);
     }
 
+    function installQuickReplyShortcut() {
+        const api = window.quickReplyApi;
+        if (!api) return false;
+
+        const setName = '小手机';
+        const label = '打开小手机';
+        let set = api.getSetByName(setName);
+
+        const prepare = async () => {
+            if (!set) set = await api.createSet(setName);
+            let quickReply = api.getQrByLabel(setName, label);
+            if (!quickReply) {
+                quickReply = api.createQuickReply(setName, label, {
+                    icon: 'fa-solid fa-mobile-screen-button',
+                    showLabel: true,
+                    title: '打开独立小手机窗口',
+                    message: '',
+                });
+            }
+            quickReply.onExecute = openStandalone;
+            quickReply.onUpdate?.();
+            if (!api.listGlobalSets().includes(setName)) api.addGlobalSet(setName);
+            console.info('[ST Pocket] Quick Reply shortcut registered');
+        };
+
+        prepare().catch(error => console.warn('[ST Pocket] Quick Reply registration failed', error));
+        return true;
+    }
+
+    function waitForQuickReply(attempt = 0) {
+        if (installQuickReplyShortcut()) return;
+        if (attempt < 30) setTimeout(() => waitForQuickReply(attempt + 1), 1000);
+    }
+
     function scanInline(root = document) {
         const markers = [];
         if (root.matches?.('st-pocket')) markers.push(root);
@@ -203,8 +237,9 @@
             close: closeStandalone,
             events: bus,
             storage,
-            version: '0.1.0',
+            version: '0.1.1',
         };
+        waitForQuickReply();
         console.info('[ST Pocket] Base scaffold loaded');
     }
 
